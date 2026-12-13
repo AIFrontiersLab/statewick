@@ -1,0 +1,53 @@
+{
+  "boxes": [
+    {
+      "detail": "Loads model in FP16/BF16. Uses standard AdamW optimizer. Executes standard full-parameter fine-tuning to establish a performance and memory baseline.",
+      "id": "b1",
+      "label": "Baseline Controller"
+    },
+    {
+      "detail": "Freezes base model weights. Injects trainable LoRA adapters (rank r=8, alpha=16) into attention layers. Uses 4-bit quantization for base weights. Implements the winning architecture using 4-bit NormalFloat (NF4) quantization and Double Quantization.",
+      "id": "b2",
+      "label": "QLoRA Adapter"
+    },
+    {
+      "detail": "Uses `torch.cuda.max_memory_allocated()` and `GPUtil`. Captures peak VRAM usage and active memory allocation at each training step.",
+      "id": "b3",
+      "label": "Memory Profiler"
+    },
+    {
+      "detail": "Ensures fair comparison by using identical datasets and hyperparameters (learning rate, batch size) where possible. Computes downstream metrics (e.g., MMLU subset or custom task accuracy) for both approaches.",
+      "id": "b4",
+      "label": "Evaluation Engine"
+    }
+  ],
+  "flows": [
+    {
+      "from": "b1",
+      "label": "Capture VRAM peak during Baseline FFT",
+      "to": "b3"
+    },
+    {
+      "from": "b2",
+      "label": "Capture VRAM peak during QLoRA",
+      "to": "b3"
+    },
+    {
+      "from": "b1",
+      "label": "Evaluate Baseline performance",
+      "to": "b4"
+    },
+    {
+      "from": "b2",
+      "label": "Evaluate QLoRA performance",
+      "to": "b4"
+    },
+    {
+      "from": "b3",
+      "label": "Provide memory usage data",
+      "to": "b4"
+    }
+  ],
+  "subtitle": "One concept. Three AI perspectives. One tested architecture.",
+  "title": "QLoRA Memory Lab"
+}

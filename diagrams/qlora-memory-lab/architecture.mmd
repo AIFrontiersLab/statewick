@@ -1,0 +1,23 @@
+flowchart LR
+  b1["Baseline Controller"]
+  b2["QLoRA Adapter"]
+  b3["Memory Profiler"]
+  b4["Evaluation Engine"]
+  b1 -->|Capture VRAM peak during Baseline FFT| b3
+  b2 -->|Capture VRAM peak during QLoRA| b3
+  b1 -->|Evaluate Baseline performance| b4
+  b2 -->|Evaluate QLoRA performance| b4
+  b3 -->|Provide memory usage data| b4
+
+flowchart TB
+  subgraph happy [Happy path]
+    h_b1["Baseline Controller"]
+    h_b2["QLoRA Adapter"]
+    h_b3["Memory Profiler"]
+    h_b4["Evaluation Engine"]
+    h_b1 --> h_b2
+    h_b2 --> h_b3
+    h_b3 --> h_b4
+  end
+  fail["Failure / abstain"]
+  h_b4 -.-> fail
